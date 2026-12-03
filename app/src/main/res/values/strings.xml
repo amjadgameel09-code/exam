@@ -1,0 +1,62 @@
+<resources>
+    <string name="app_name">مِقياس</string>
+
+    <!-- Navigation -->
+    <string name="nav_setup">إعداد</string>
+    <string name="nav_active_exam">الاختبار</string>
+    <string name="nav_history">السجل</string>
+    <string name="nav_settings">الإعدادات</string>
+    <string name="exam_exit">خروج</string>
+
+    <!-- Sync Screen -->
+    <string name="sync_title">مِقياس</string>
+    <string name="sync_subtitle">اختبار حفظ القرآن الكريم</string>
+    <string name="sync_downloading">جاري تحميل المصحف الشريف للعمل بدون إنترنت...</string>
+    <string name="sync_offline_note">يتم التحميل لمرة واحدة فقط، وبعدها يعمل التطبيق بالكامل بدون إنترنت</string>
+    <string name="sync_error_title">تعذر تحميل بيانات المصحف</string>
+    <string name="sync_error_subtitle">يرجى التأكد من اتصالك بالإنترنت للمرة الأولى فقط لتحميل المصحف الكامل.</string>
+    <string name="sync_retry">إعادة المحاولة</string>
+
+    <!-- Setup Screen -->
+    <string name="setup_offline_badge">أوفلاين</string>
+    <string name="setup_student_name_label">اسم الطالب (اختياري)</string>
+    <string name="setup_juz_scope">نطاق الأجزاء</string>
+    <string name="setup_customize_juz">تخصيص الأجزاء</string>
+    <string name="setup_questions_count">عدد الأسئلة</string>
+    <string name="setup_lines_per_question">عدد الأسطر</string>
+    <string name="setup_mode_balanced">متوازن</string>
+    <string name="setup_mode_random">عشوائي</string>
+    <string name="setup_start_exam">ابدأ الاختبار</string>
+    <string name="setup_select_at_least_one">اختر جزءاً واحداً على الأقل</string>
+
+    <!-- Active Exam -->
+    <string name="exam_empty_title">لا يوجد اختبار نشط</string>
+    <string name="exam_empty_subtitle">حدّد نطاق الأجزاء وعدد الأسئلة والأسطر من شاشة الإعداد لبدء اختبار جديد.</string>
+    <string name="exam_go_to_setup">إعداد اختبار جديد</string>
+    <string name="exam_switch_model">تغيير النموذج</string>
+    <string name="exam_save_history">حفظ في السجل</string>
+    <string name="exam_print_pdf">طباعة / PDF</string>
+    <string name="exam_swap_question">تبديل السؤال</string>
+    <string name="exam_show_passage">إظهار النص للمتابعة</string>
+    <string name="exam_hide_passage">إخفاء النص</string>
+    <string name="exam_start_cue">اقرأ من قوله تعالى:</string>
+    <string name="exam_stop_cue">إلى قوله تعالى:</string>
+    <string name="exam_mark_done">تم ✓</string>
+    <string name="exam_time_up">انتهى وقت الاختبار</string>
+
+    <!-- History -->
+    <string name="history_search_hint">ابحث باسم الطالب أو النموذج...</string>
+    <string name="history_empty_title">السجل فارغ حالياً</string>
+    <string name="history_empty_subtitle">ستظهر هنا جميع الاختبارات التي تقوم بحفظها محلياً.</string>
+    <string name="history_delete">حذف السجل</string>
+    <string name="history_details">تفاصيل الاختبار</string>
+
+    <!-- Settings -->
+    <string name="settings_appearance">المظهر</string>
+    <string name="settings_dark_mode">الوضع الداكن</string>
+    <string name="settings_light_mode">الوضع النهاري</string>
+    <string name="settings_typography">حجم خط المصحف</string>
+    <string name="settings_storage">التخزين المحلي للمصحف</string>
+    <string name="settings_storage_ready">المصحف الكامل محفوظ محلياً (6,236 آية) • يعمل بدون إنترنت ✅</string>
+    <string name="settings_refresh_quran">تحديث بيانات المصحف</string>
+</resources>

@@ -1,0 +1,6 @@
+{
+  "name": "مِقياس",
+  "description": "تطبيق احترافي لاختبار وتقييم حفظ القرآن الكريم يعمل بالكامل بدون إنترنت",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

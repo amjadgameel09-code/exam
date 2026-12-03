@@ -1,0 +1,107 @@
+/* Miqyas Curated CSS Variable Palettes (Dark Default + Elevated Light Mode) */
+
+:root,
+[data-theme='dark'] {
+  --miqyas-bg: #06080c;
+  --miqyas-surface: #0e1219;
+  --miqyas-surface-elevated: #151b26;
+  --miqyas-border: rgba(255, 255, 255, 0.05);
+  --miqyas-top-highlight: rgba(255, 255, 255, 0.06);
+  --miqyas-text-primary: #f4f7fa;
+  --miqyas-quran-text: #faf8f5;
+  --miqyas-text-secondary: #8492a6;
+  --miqyas-text-muted: #526071;
+  --miqyas-warning: #d9b462;
+  --miqyas-danger: #e55353;
+  --miqyas-danger-soft: rgba(229, 83, 83, 0.11);
+  --miqyas-card-shadow: none;
+}
+
+[data-theme='light'] {
+  --miqyas-bg: #f6f7f9;
+  --miqyas-surface: #ffffff;
+  --miqyas-surface-elevated: #edf1f5;
+  --miqyas-border: rgba(14, 18, 25, 0.06);
+  --miqyas-top-highlight: rgba(255, 255, 255, 0.8);
+  --miqyas-text-primary: #0c1017;
+  --miqyas-quran-text: #14181f;
+  --miqyas-text-secondary: #566375;
+  --miqyas-text-muted: #8c98a9;
+  --miqyas-warning: #b8923e;
+  --miqyas-danger: #dc2626;
+  --miqyas-danger-soft: rgba(220, 38, 38, 0.1);
+  --miqyas-card-shadow: 0 2px 10px rgba(14, 18, 25, 0.04);
+}
+
+/* 1. Royal Emerald (Default) */
+:root,
+[data-palette='royal-emerald'][data-theme='dark'] {
+  --miqyas-primary: #10b981;
+  --miqyas-on-primary: #031f16;
+  --miqyas-primary-soft: rgba(16, 185, 129, 0.12);
+  --miqyas-accent: #d9b462;
+  --miqyas-accent-soft: rgba(217, 180, 98, 0.08);
+  --miqyas-ambient-glow: rgba(16, 185, 129, 0.07);
+}
+[data-palette='royal-emerald'][data-theme='light'] {
+  --miqyas-primary: #059669;
+  --miqyas-on-primary: #ffffff;
+  --miqyas-primary-soft: rgba(5, 150, 105, 0.1);
+  --miqyas-accent: #b8923e;
+  --miqyas-accent-soft: rgba(184, 146, 62, 0.08);
+  --miqyas-ambient-glow: rgba(5, 150, 105, 0.05);
+}
+
+/* 2. Royal Sapphire */
+[data-palette='royal-sapphire'][data-theme='dark'] {
+  --miqyas-primary: #3b82f6;
+  --miqyas-on-primary: #0b1933;
+  --miqyas-primary-soft: rgba(59, 130, 246, 0.16);
+  --miqyas-accent: #06b6d4;
+  --miqyas-accent-soft: rgba(6, 182, 212, 0.15);
+  --miqyas-ambient-glow: rgba(59, 130, 246, 0.18);
+}
+[data-palette='royal-sapphire'][data-theme='light'] {
+  --miqyas-primary: #2563eb;
+  --miqyas-on-primary: #ffffff;
+  --miqyas-primary-soft: rgba(37, 99, 235, 0.11);
+  --miqyas-accent: #0891b2;
+  --miqyas-accent-soft: rgba(8, 145, 178, 0.12);
+  --miqyas-ambient-glow: rgba(37, 99, 235, 0.08);
+}
+
+/* 3. Obsidian Amber */
+[data-palette='obsidian-amber'][data-theme='dark'] {
+  --miqyas-primary: #f59e0b;
+  --miqyas-on-primary: #2b1300;
+  --miqyas-primary-soft: rgba(245, 158, 11, 0.16);
+  --miqyas-accent: #14b8a6;
+  --miqyas-accent-soft: rgba(20, 184, 166, 0.15);
+  --miqyas-ambient-glow: rgba(245, 158, 11, 0.16);
+}
+[data-palette='obsidian-amber'][data-theme='light'] {
+  --miqyas-primary: #d97706;
+  --miqyas-on-primary: #ffffff;
+  --miqyas-primary-soft: rgba(217, 119, 6, 0.12);
+  --miqyas-accent: #0d9488;
+  --miqyas-accent-soft: rgba(13, 148, 136, 0.12);
+  --miqyas-ambient-glow: rgba(217, 119, 6, 0.08);
+}
+
+/* 4. Modern Indigo */
+[data-palette='modern-indigo'][data-theme='dark'] {
+  --miqyas-primary: #6366f1;
+  --miqyas-on-primary: #ffffff;
+  --miqyas-primary-soft: rgba(99, 102, 241, 0.18);
+  --miqyas-accent: #10b981;
+  --miqyas-accent-soft: rgba(16, 185, 129, 0.15);
+  --miqyas-ambient-glow: rgba(99, 102, 241, 0.18);
+}
+[data-palette='modern-indigo'][data-theme='light'] {
+  --miqyas-primary: #4f46e5;
+  --miqyas-on-primary: #ffffff;
+  --miqyas-primary-soft: rgba(79, 70, 229, 0.11);
+  --miqyas-accent: #059669;
+  --miqyas-accent-soft: rgba(5, 150, 105, 0.12);
+  --miqyas-ambient-glow: rgba(79, 70, 229, 0.08);
+}
