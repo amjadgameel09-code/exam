@@ -7,6 +7,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -26,10 +27,16 @@ import androidx.compose.material.icons.outlined.CloudSync
 import androidx.compose.material.icons.outlined.DarkMode
 import androidx.compose.material.icons.outlined.GraphicEq
 import androidx.compose.material.icons.outlined.LightMode
+import androidx.compose.material.icons.outlined.MenuBook
+import androidx.compose.material.icons.outlined.Notifications
+import androidx.compose.material.icons.outlined.Palette
+import androidx.compose.material.icons.outlined.Storage
 import androidx.compose.material.icons.outlined.VolumeOff
 import androidx.compose.material.icons.outlined.VolumeUp
+import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.CheckCircle
+import androidx.compose.material.icons.rounded.Remove
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
@@ -45,27 +52,45 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.R
 import com.example.data.prefs.AppSettings
 import com.example.ui.ManualSyncState
-import com.example.ui.components.BentoCard
+import com.example.ui.components.CompactStepperButton
 import com.example.ui.components.EditorialEasing
+import com.example.ui.components.MiqyasPillBadge
 import com.example.ui.components.SlidingTwoOptionToggle
 import com.example.ui.components.snappyClickable
 import com.example.ui.theme.AmiriFontFamily
 import com.example.ui.theme.AppColorTheme
 import com.example.ui.theme.LocalMiqyasColors
 import kotlin.math.roundToInt
+
+private data class FontSizePreset(
+    val label: String,
+    val sizeSp: Float
+)
+
+private val FONT_SIZE_PRESETS = listOf(
+    FontSizePreset("صغير", 20f),
+    FontSizePreset("متوسط", 24f),
+    FontSizePreset("مريح", 29f),
+    FontSizePreset("كبير", 34f)
+)
 
 @Composable
 fun SettingsScreen(
@@ -92,21 +117,34 @@ fun SettingsScreen(
                 .fillMaxSize()
                 .widthIn(max = 680.dp)
                 .navigationBarsPadding(),
+            // Guaranteed safe bottom clearance (>= 110dp) above the floating glass navigation dock
             contentPadding = PaddingValues(start = 18.dp, end = 18.dp, top = 16.dp, bottom = 128.dp),
-            verticalArrangement = Arrangement.spacedBy(18.dp)
+            verticalArrangement = Arrangement.spacedBy(20.dp)
         ) {
+            // Editorial Screen Header
             item {
-                Text(
-                    text = stringResource(R.string.nav_settings),
-                    style = MaterialTheme.typography.headlineMedium,
-                    color = MaterialTheme.colorScheme.onBackground,
-                    fontWeight = FontWeight.Bold
-                )
+                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Text(
+                        text = stringResource(R.string.nav_settings),
+                        style = MaterialTheme.typography.headlineMedium,
+                        color = MaterialTheme.colorScheme.onBackground,
+                        fontWeight = FontWeight.Bold
+                    )
+                    Text(
+                        text = "تخصيص المظهر وحجم المصحف والتنبيهات المحلية",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = extra.textMuted
+                    )
+                }
             }
 
-            // Group 1: Appearance & Compact 4-Column Gradient Swatch Picker
+            // Logical Group 1: Appearance & Curated Color Palettes (Glassmorphism Card)
             item {
-                PreferenceGroupSection(title = stringResource(R.string.settings_appearance)) {
+                GlassPreferenceGroup(
+                    title = stringResource(R.string.settings_appearance),
+                    icon = Icons.Outlined.Palette,
+                    ambientAccent = true
+                ) {
                     SlidingTwoOptionToggle(
                         firstLabel = stringResource(R.string.settings_dark_mode),
                         secondLabel = stringResource(R.string.settings_light_mode),
@@ -116,7 +154,9 @@ fun SettingsScreen(
                         secondTestTag = "settings_light_mode",
                         firstIcon = Icons.Outlined.DarkMode,
                         secondIcon = Icons.Outlined.LightMode,
-                        containerColor = MaterialTheme.colorScheme.background,
+                        containerColor = MaterialTheme.colorScheme.background.copy(
+                            alpha = if (extra.isDark) 0.72f else 0.90f
+                        ),
                         modifier = Modifier.fillMaxWidth()
                     )
 
@@ -135,17 +175,15 @@ fun SettingsScreen(
                             color = MaterialTheme.colorScheme.onSurface,
                             fontWeight = FontWeight.SemiBold
                         )
-                        Text(
+                        MiqyasPillBadge(
                             text = settings.colorTheme.arabicName,
-                            style = MaterialTheme.typography.labelSmall,
-                            color = primary,
-                            fontWeight = FontWeight.Medium
+                            containerColor = extra.primarySoft,
+                            contentColor = primary
                         )
                     }
 
                     Spacer(modifier = Modifier.height(14.dp))
 
-                    // Compact 4-Item Horizontal Gradient Swatch Grid with Glowing Active Ring
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.spacedBy(10.dp)
@@ -165,77 +203,25 @@ fun SettingsScreen(
                 }
             }
 
-            // Group 2: Quran Typography with Live Ivory Preview & Clean Arabic Unit ("29 نقطة")
+            // Logical Group 2: Mushaf Typography & Dedicated Live Preview Module
             item {
-                PreferenceGroupSection(title = stringResource(R.string.settings_typography)) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Text(
-                            text = "حجم الآيات",
-                            style = MaterialTheme.typography.labelLarge,
-                            color = extra.textSecondary
-                        )
-                        Text(
-                            text = "${settings.quranFontSizeSp.roundToInt()} نقطة",
-                            style = MaterialTheme.typography.titleSmall.copy(
-                                fontFeatureSettings = "tnum"
-                            ),
-                            color = primary,
-                            fontWeight = FontWeight.Bold,
-                            modifier = Modifier.testTag("quran_font_size_value")
-                        )
-                    }
-
-                    Spacer(modifier = Modifier.height(6.dp))
-
-                    Slider(
-                        value = settings.quranFontSizeSp,
-                        onValueChange = onQuranFontSizeChange,
-                        valueRange = 18f..36f,
-                        steps = 17,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .testTag("quran_font_slider"),
-                        colors = SliderDefaults.colors(
-                            thumbColor = primary,
-                            activeTrackColor = primary,
-                            inactiveTrackColor = extra.surfaceElevated
-                        )
+                GlassPreferenceGroup(
+                    title = stringResource(R.string.settings_typography),
+                    icon = Icons.Outlined.MenuBook
+                ) {
+                    QuranFontLivePreviewModule(
+                        fontSizeSp = settings.quranFontSizeSp,
+                        onFontSizeChange = onQuranFontSizeChange
                     )
-
-                    Spacer(modifier = Modifier.height(10.dp))
-
-                    // Compact Live Preview Box
-                    Box(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clip(RoundedCornerShape(14.dp))
-                            .background(
-                                if (extra.isDark) MaterialTheme.colorScheme.background.copy(alpha = 0.72f)
-                                else extra.surfaceElevated.copy(alpha = 0.65f)
-                            )
-                            .border(0.85.dp, extra.border, RoundedCornerShape(14.dp))
-                            .padding(horizontal = 16.dp, vertical = 14.dp),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Text(
-                            text = "بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ",
-                            fontFamily = AmiriFontFamily,
-                            fontSize = settings.quranFontSizeSp.sp,
-                            lineHeight = (settings.quranFontSizeSp * 2.1f).sp,
-                            color = extra.quranText,
-                            textAlign = TextAlign.Center
-                        )
-                    }
                 }
             }
 
-            // Group 3: Audio Alerts
+            // Logical Group 3: Offline Audio & Alerts
             item {
-                PreferenceGroupSection(title = "الأصوات والتنبيهات") {
+                GlassPreferenceGroup(
+                    title = "الأصوات والتنبيهات",
+                    icon = Icons.Outlined.Notifications
+                ) {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.SpaceBetween,
@@ -246,12 +232,24 @@ fun SettingsScreen(
                             horizontalArrangement = Arrangement.spacedBy(12.dp),
                             modifier = Modifier.weight(1f)
                         ) {
-                            Icon(
-                                imageVector = if (settings.soundEnabled) Icons.Outlined.VolumeUp else Icons.Outlined.VolumeOff,
-                                contentDescription = null,
-                                tint = if (settings.soundEnabled) primary else extra.textMuted,
-                                modifier = Modifier.size(20.dp)
-                            )
+                            Box(
+                                modifier = Modifier
+                                    .size(38.dp)
+                                    .clip(RoundedCornerShape(12.dp))
+                                    .background(
+                                        if (settings.soundEnabled) extra.primarySoft
+                                        else extra.surfaceElevated.copy(alpha = 0.65f)
+                                    )
+                                    .border(0.85.dp, extra.border, RoundedCornerShape(12.dp)),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Icon(
+                                    imageVector = if (settings.soundEnabled) Icons.Outlined.VolumeUp else Icons.Outlined.VolumeOff,
+                                    contentDescription = null,
+                                    tint = if (settings.soundEnabled) primary else extra.textMuted,
+                                    modifier = Modifier.size(19.dp)
+                                )
+                            }
                             Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                                 Text(
                                     text = "نغمات التنبيه",
@@ -273,21 +271,25 @@ fun SettingsScreen(
                             modifier = Modifier.testTag("settings_sound_switch"),
                             colors = SwitchDefaults.colors(
                                 checkedThumbColor = MaterialTheme.colorScheme.onPrimary,
-                                checkedTrackColor = primary
+                                checkedTrackColor = primary,
+                                uncheckedBorderColor = extra.glassBorder,
+                                uncheckedTrackColor = extra.surfaceElevated
                             )
                         )
                     }
 
                     Spacer(modifier = Modifier.height(14.dp))
                     HorizontalDivider(color = extra.border, thickness = 0.85.dp)
-                    Spacer(modifier = Modifier.height(10.dp))
+                    Spacer(modifier = Modifier.height(12.dp))
 
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .clip(RoundedCornerShape(12.dp))
+                            .clip(RoundedCornerShape(13.dp))
+                            .background(extra.surfaceElevated.copy(alpha = if (extra.isDark) 0.58f else 0.85f))
+                            .border(0.85.dp, extra.border, RoundedCornerShape(13.dp))
                             .snappyClickable(onClick = onPreviewSound)
-                            .padding(vertical = 6.dp)
+                            .padding(vertical = 11.dp, horizontal = 14.dp)
                             .testTag("preview_sound_button"),
                         horizontalArrangement = Arrangement.Center,
                         verticalAlignment = Alignment.CenterVertically
@@ -298,7 +300,7 @@ fun SettingsScreen(
                             tint = primary,
                             modifier = Modifier.size(17.dp)
                         )
-                        Spacer(modifier = Modifier.width(6.dp))
+                        Spacer(modifier = Modifier.width(7.dp))
                         Text(
                             text = "تجربة صوت الانتهاء",
                             style = MaterialTheme.typography.labelLarge,
@@ -309,11 +311,19 @@ fun SettingsScreen(
                 }
             }
 
-            // Group 4: Local Offline Mushaf Data
+            // Logical Group 4: Offline Local Mushaf Storage & Sync
             item {
-                PreferenceGroupSection(title = stringResource(R.string.settings_storage)) {
+                GlassPreferenceGroup(
+                    title = stringResource(R.string.settings_storage),
+                    icon = Icons.Outlined.Storage
+                ) {
                     Row(
-                        modifier = Modifier.fillMaxWidth(),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(14.dp))
+                            .background(extra.primarySoft.copy(alpha = if (extra.isDark) 0.72f else 0.85f))
+                            .border(0.85.dp, primary.copy(alpha = 0.22f), RoundedCornerShape(14.dp))
+                            .padding(horizontal = 14.dp, vertical = 12.dp),
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
@@ -321,7 +331,7 @@ fun SettingsScreen(
                             imageVector = Icons.Rounded.CheckCircle,
                             contentDescription = null,
                             tint = primary,
-                            modifier = Modifier.size(18.dp)
+                            modifier = Modifier.size(19.dp)
                         )
                         Text(
                             text = if (storedAyahCount >= 6236) {
@@ -358,17 +368,19 @@ fun SettingsScreen(
 
                     Spacer(modifier = Modifier.height(14.dp))
                     HorizontalDivider(color = extra.border, thickness = 0.85.dp)
-                    Spacer(modifier = Modifier.height(10.dp))
+                    Spacer(modifier = Modifier.height(12.dp))
 
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .clip(RoundedCornerShape(12.dp))
+                            .clip(RoundedCornerShape(13.dp))
+                            .background(extra.surfaceElevated.copy(alpha = if (extra.isDark) 0.58f else 0.85f))
+                            .border(0.85.dp, extra.border, RoundedCornerShape(13.dp))
                             .snappyClickable(
                                 enabled = !manualSyncState.isSyncing,
                                 onClick = onRefreshQuranData
                             )
-                            .padding(vertical = 6.dp)
+                            .padding(vertical = 11.dp, horizontal = 14.dp)
                             .testTag("refresh_quran_button"),
                         horizontalArrangement = Arrangement.Center,
                         verticalAlignment = Alignment.CenterVertically
@@ -397,24 +409,283 @@ fun SettingsScreen(
     }
 }
 
+/**
+ * Logical settings group with Glassmorphism frosted surface, specular top sheen,
+ * and delicate hairline border.
+ */
 @Composable
-private fun PreferenceGroupSection(
+private fun GlassPreferenceGroup(
     title: String,
-    content: @Composable androidx.compose.foundation.layout.ColumnScope.() -> Unit
+    icon: ImageVector,
+    ambientAccent: Boolean = false,
+    content: @Composable ColumnScope.() -> Unit
 ) {
     val extra = LocalMiqyasColors.current
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text(
-            text = title,
-            style = MaterialTheme.typography.labelMedium,
-            color = extra.textMuted,
-            fontWeight = FontWeight.SemiBold,
-            modifier = Modifier.padding(horizontal = 4.dp)
-        )
-        BentoCard(
-            contentPadding = PaddingValues(18.dp),
+    val primary = MaterialTheme.colorScheme.primary
+    val shape = RoundedCornerShape(22.dp)
+
+    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Row(
+            modifier = Modifier.padding(horizontal = 4.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(7.dp)
+        ) {
+            Icon(
+                imageVector = icon,
+                contentDescription = null,
+                tint = primary.copy(alpha = 0.88f),
+                modifier = Modifier.size(15.dp)
+            )
+            Text(
+                text = title,
+                style = MaterialTheme.typography.labelMedium,
+                color = extra.textSecondary,
+                fontWeight = FontWeight.SemiBold
+            )
+        }
+
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clip(shape)
+                .background(extra.glassSurface)
+                .background(
+                    Brush.verticalGradient(
+                        colors = listOf(
+                            Color.White.copy(alpha = if (extra.isDark) 0.055f else 0.72f),
+                            Color.White.copy(alpha = if (extra.isDark) 0.012f else 0.25f)
+                        )
+                    )
+                )
+                .then(
+                    if (ambientAccent) {
+                        Modifier.drawBehind {
+                            drawCircle(
+                                brush = Brush.radialGradient(
+                                    colors = listOf(extra.ambientGlow, Color.Transparent),
+                                    center = Offset(size.width * 0.5f, 0f),
+                                    radius = size.maxDimension * 0.78f
+                                ),
+                                radius = size.maxDimension * 0.78f,
+                                center = Offset(size.width * 0.5f, 0f)
+                            )
+                        }
+                    } else Modifier
+                )
+                .border(0.85.dp, extra.glassBorder, shape)
+                .drawWithContent {
+                    drawContent()
+                    if (extra.isDark) {
+                        drawLine(
+                            brush = Brush.horizontalGradient(
+                                colors = listOf(
+                                    Color.Transparent,
+                                    Color.White.copy(alpha = 0.10f),
+                                    Color.White.copy(alpha = 0.10f),
+                                    Color.Transparent
+                                )
+                            ),
+                            start = Offset(22.dp.toPx(), 0.75.dp.toPx()),
+                            end = Offset(size.width - 22.dp.toPx(), 0.75.dp.toPx()),
+                            strokeWidth = 1.dp.toPx()
+                        )
+                    }
+                }
+                .padding(18.dp),
             content = content
         )
+    }
+}
+
+/**
+ * Interactive Live Preview Module for Mushaf Quranic Font Sizing.
+ * Updates verse typography in real time via slider, +/- fine steppers, or quick presets.
+ */
+@Composable
+private fun QuranFontLivePreviewModule(
+    fontSizeSp: Float,
+    onFontSizeChange: (Float) -> Unit
+) {
+    val extra = LocalMiqyasColors.current
+    val primary = MaterialTheme.colorScheme.primary
+    val roundedSize = fontSizeSp.roundToInt()
+
+    // 1. Live Frosted Preview Stage
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(16.dp))
+            .background(
+                if (extra.isDark) MaterialTheme.colorScheme.background.copy(alpha = 0.76f)
+                else extra.surfaceElevated.copy(alpha = 0.72f)
+            )
+            .border(0.85.dp, extra.glassBorder, RoundedCornerShape(16.dp))
+            .padding(horizontal = 16.dp, vertical = 14.dp)
+            .testTag("quran_font_live_preview"),
+        verticalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(6.dp)
+            ) {
+                Box(
+                    modifier = Modifier
+                        .size(7.dp)
+                        .clip(CircleShape)
+                        .background(primary)
+                )
+                Text(
+                    text = "معاينة حية",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = extra.textSecondary,
+                    fontWeight = FontWeight.SemiBold
+                )
+            }
+
+            MiqyasPillBadge(
+                text = "$roundedSize نقطة",
+                containerColor = extra.primarySoft,
+                contentColor = primary,
+                modifier = Modifier.testTag("quran_font_size_value")
+            )
+        }
+
+        HorizontalDivider(color = extra.border, thickness = 0.75.dp)
+
+        val previewText = buildAnnotatedString {
+            withStyle(SpanStyle(color = extra.quranText)) {
+                append("بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ")
+            }
+            withStyle(
+                SpanStyle(
+                    color = primary,
+                    fontSize = (fontSizeSp * 0.78f).sp,
+                    fontWeight = FontWeight.Bold
+                )
+            ) {
+                append(" ﴿١﴾ ")
+            }
+            withStyle(SpanStyle(color = extra.quranText.copy(alpha = 0.94f))) {
+                append("ٱلْحَمْدُ لِلَّهِ رَبِّ ٱلْعَٰلَمِينَ")
+            }
+            withStyle(
+                SpanStyle(
+                    color = extra.accent,
+                    fontSize = (fontSizeSp * 0.78f).sp,
+                    fontWeight = FontWeight.Bold
+                )
+            ) {
+                append(" ﴿٢﴾")
+            }
+        }
+
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(vertical = 4.dp),
+            contentAlignment = Alignment.Center
+        ) {
+            Text(
+                text = previewText,
+                fontFamily = AmiriFontFamily,
+                fontSize = fontSizeSp.sp,
+                lineHeight = (fontSizeSp * 2.1f).sp,
+                textAlign = TextAlign.Center
+            )
+        }
+    }
+
+    Spacer(modifier = Modifier.height(14.dp))
+
+    // 2. Slider with Fine-Tune +/- Steppers
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(10.dp)
+    ) {
+        CompactStepperButton(
+            icon = Icons.Rounded.Remove,
+            contentDescription = "تصغير حجم الخط",
+            enabled = roundedSize > 18,
+            onClick = { onFontSizeChange((roundedSize - 1).coerceAtLeast(18).toFloat()) },
+            modifier = Modifier.testTag("quran_font_dec")
+        )
+
+        Slider(
+            value = fontSizeSp,
+            onValueChange = onFontSizeChange,
+            valueRange = 18f..36f,
+            steps = 17,
+            modifier = Modifier
+                .weight(1f)
+                .testTag("quran_font_slider"),
+            colors = SliderDefaults.colors(
+                thumbColor = primary,
+                activeTrackColor = primary,
+                inactiveTrackColor = extra.surfaceElevated
+            )
+        )
+
+        CompactStepperButton(
+            icon = Icons.Rounded.Add,
+            contentDescription = "تكبير حجم الخط",
+            enabled = roundedSize < 36,
+            onClick = { onFontSizeChange((roundedSize + 1).coerceAtMost(36).toFloat()) },
+            modifier = Modifier.testTag("quran_font_inc")
+        )
+    }
+
+    Spacer(modifier = Modifier.height(12.dp))
+
+    // 3. Quick Size Preset Pills
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        FONT_SIZE_PRESETS.forEach { preset ->
+            val selected = roundedSize == preset.sizeSp.roundToInt()
+            val bg by animateColorAsState(
+                targetValue = if (selected) extra.primarySoft else extra.surfaceElevated.copy(
+                    alpha = if (extra.isDark) 0.55f else 0.80f
+                ),
+                animationSpec = tween(180, easing = EditorialEasing),
+                label = "font_preset_bg_${preset.sizeSp}"
+            )
+            val fg by animateColorAsState(
+                targetValue = if (selected) primary else extra.textSecondary,
+                animationSpec = tween(180, easing = EditorialEasing),
+                label = "font_preset_fg_${preset.sizeSp}"
+            )
+
+            Box(
+                modifier = Modifier
+                    .weight(1f)
+                    .clip(RoundedCornerShape(11.dp))
+                    .background(bg)
+                    .border(
+                        width = 0.85.dp,
+                        color = if (selected) primary.copy(alpha = 0.35f) else extra.border,
+                        shape = RoundedCornerShape(11.dp)
+                    )
+                    .snappyClickable { onFontSizeChange(preset.sizeSp) }
+                    .padding(vertical = 8.dp)
+                    .testTag("quran_font_preset_${preset.sizeSp.roundToInt()}"),
+                contentAlignment = Alignment.Center
+            ) {
+                Text(
+                    text = preset.label,
+                    style = MaterialTheme.typography.labelSmall,
+                    color = fg,
+                    fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
+                    maxLines = 1
+                )
+            }
+        }
     }
 }
 
@@ -443,7 +714,6 @@ private fun CompactGradientSwatchItem(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
-        // Gradient Circle Swatch with Glowing Selection Ring
         Box(
             modifier = Modifier
                 .size(44.dp)
